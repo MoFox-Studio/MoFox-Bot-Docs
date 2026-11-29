@@ -1,12 +1,12 @@
 ---
 title: QQ Bot 适配器接入
-description: 从 QQ 开放平台创建机器人，到从插件市场安装并配置 qqbot_adapter 社区插件
+description: 从 QQ 开放平台创建机器人，到用启动器或插件市场安装并配置 qqbot_adapter 社区插件
 outline: [2, 3]
 ---
 
 # QQ Bot 适配器接入
 
-本教程介绍如何把腾讯 QQ 官方机器人接入 Neo-MoFox，完整流程是：**注册 QQ Bot → 保存 AppID/AppSecret → 从插件市场下载 `qqbot_adapter` → 放入插件目录 → 配置并启动**。
+本教程介绍如何把腾讯 QQ 官方机器人接入 Neo-MoFox，完整流程是：**注册 QQ Bot → 保存 AppID/AppSecret → 安装 `qqbot_adapter`（启动器或插件市场）→ 填写配置 → 启动验证**。
 
 `qqbot_adapter` 是社区插件，直连 QQ 官方机器人开放平台，不需要 NapCat、OneBot 等协议端。插件由社区开发者独立维护，不属于 Neo-MoFox 核心内置组件：
 
@@ -26,10 +26,11 @@ AppSecret 是机器人凭据。不要把它发到群聊、提交到公开仓库�
 开始前确认：
 
 1. Neo-MoFox 已经部署，并且能够正常启动；
-2. 你能访问 Bot 根目录下的 `plugins/` 和 `config/`；
+2. 你能访问 Bot 根目录下的 `plugins/` 和 `config/`（启动器用户可以在「管理实例 → 更多」里直接打开这两个文件夹）；
 3. 已准备一个可以登录 QQ 开放平台的 QQ 账号；
 4. 计划先在沙箱环境测试，还是直接使用正式环境；
-5. 使用的 Neo-MoFox Core 满足插件要求。当前插件仓库列出的要求是 Python 3.11 及以上、Neo-MoFox Core `1.2.0-rc` 及以上，以及 `websockets`、`httpx`、`h2` 等依赖。依赖通常由 Neo-MoFox 自动处理。
+5. 使用的 Neo-MoFox Core 满足插件要求。当前插件仓库列出的要求是 Python 3.11 及以上、Neo-MoFox Core `1.2.0-rc` 及以上，以及 `websockets`、`httpx`、`h2` 等依赖。依赖通常由 Neo-MoFox 自动处理；
+6. 想用启动器安装的话，把 **Neo-MoFox 启动器更新到最新 nightly**——「QQ Bot 适配器」是较新版本才加入的平台选项。
 
 ## 一、在 QQ 开放平台创建机器人
 
@@ -78,94 +79,144 @@ AppSecret 是机器人凭据。不要把它发到群聊、提交到公开仓库�
 页面会提示 AppSecret 不支持明文保存，再次查看可能会强制重置。请在当前页面把新生成的 AppSecret 保存到密码管理器或其他安全位置。若 AppSecret 曾经出现在公开截图、日志或聊天记录中，应立即在 QQ 开放平台重置，并使用新值更新 Neo-MoFox 配置。
 :::
 
-## 三、从插件市场下载 `qqbot_adapter`
+## 三、安装 `qqbot_adapter`
 
-### 1. 打开插件详情页
+`qqbot_adapter` 是社区插件，安装方式和普通插件一样。按你的使用习惯选一种：
 
-打开 [Neo-MoFox 插件市场中的 `qqbot_adapter`](https://market.mofox.chat/plugin/qqbot_adapter)。如果没有直接打开详情页，也可以在插件市场搜索 `qqbot_adapter`。
+<MethodTabs dimension="qqbot-install" :options="[
+  { value: 'launcher', label: '启动器安装', icon: 'mdi:rocket-launch', desc: '新建实例时直接选「QQ Bot 适配器」，插件包和凭据配置一起装好' },
+  { value: 'market', label: '插件市场安装', icon: 'mdi:store', desc: '已有实例或不使用启动器：按插件市场教程安装 qqbot_adapter' },
+]">
 
-下载前核对：
+<MethodTab value="launcher">
 
-- 插件 ID 是 `qqbot_adapter`；
-- 作者、简介、版本和更新时间符合预期；
-- 这是社区插件，不是 Neo-MoFox 内置插件；
-- 插件版本与你当前的 Neo-MoFox 版本兼容。
+用 **Neo-MoFox 启动器** 新建实例时，把 `qqbot_adapter` 直接当作平台安装即可，不需要另外下载插件包：
 
-### 2. 下载插件包
+1. 打开启动器，点左侧「**实例**」→ 加号（+）→「**新鲜安装**」，按向导填到「**配置**」阶段的「**平台与网络**」区块。
+2. 在「**安装平台**」下拉框里选择「**QQ Bot 适配器**」。它是插件型适配器，会随 Bot 本体加载，不需要 NapCat、SnowLuma 等协议端。
 
-在插件详情页的「安装」面板点击「**下载插件**」，下载最新稳定版 `.mfp` 插件包。想安装指定版本时，在「版本」区域选择对应版本下载。
+   ![启动器新建实例向导的「平台与网络」区块，安装平台下拉框已选择 QQ Bot 适配器，并展开 AppID、AppSecret 等安装参数](/guide/qqbot-adapter/launcher-platform.png)
 
-下载完成后，先停止正在运行的 Neo-MoFox，再把 `.mfp` 文件放进 Bot 根目录的 `plugins/` 文件夹：
+3. 选中后下方会出现「平台安装参数」，按页面提示填写：
+   - **AppID**、**AppSecret**：必填，填第二步从 QQ 开放平台取得的值；
+   - **机器人名称**：可留空，留空时使用向导里的机器人昵称；
+   - **运行环境**：第一次测试选「沙箱环境」，正式使用再改「正式环境」；
+   - **事件掩码（intents）**：保持默认 `33554432`；
+   - **GitHub 仓库地址 / 发行资产名正则**：高级选项，留空使用内置默认值即可。
+4. 继续完成安装。启动器会自动下载 `qqbot_adapter` 的 `.mfp` 包放进 Bot 根目录的 `plugins/`，把 AppID、AppSecret 等写进 `config/plugins/qqbot_adapter/config.toml`，并停用 `onebot_adapter`，避免两套 QQ 接入产生路由冲突。
+5. 装好后直接跳到[第五步：启动并验证](#五-启动并验证)。
 
-```text
-Neo-MoFox/
-├── plugins/
-│   └── qqbot_adapter*.mfp
-├── config/
-└── ...
-```
+::: tip 启动器只在新建实例时安装平台
+如果实例已经装好、想补上 QQ Bot 适配器，请用下面的「插件市场安装」先装插件，再到启动器「**管理实例 → 更多 → 修改实例信息**」把「平台种类」改成「QQ Bot 适配器」。平台路径可以留空或指向插件包所在目录，主要用于启动器显示状态和检查更新。
+:::
 
-不要把插件包放到 `config/`、`data/` 或 `logs/`。插件市场的其他安装方式和目录规则见[插件市场使用](/docs/guides/plugins)。
+</MethodTab>
+
+<MethodTab value="market">
+
+已有实例、或者不用启动器的用户，按[插件市场使用](/docs/guides/plugins)安装即可。这里只列和 `qqbot_adapter` 有关的关键点：
+
+1. **WebUI 安装（推荐）**：打开 WebUI 的「插件市场」，搜索 `qqbot_adapter`，进入详情页点「安装」。
+2. **手动安装**：从[插件详情页](https://market.mofox.chat/plugin/qqbot_adapter)下载最新 `.mfp` 包，放进 Bot 根目录的 `plugins/` 文件夹，重启 Neo-MoFox。
+3. 下载前核对：插件 ID 是 `qqbot_adapter`，作者、版本和更新时间符合预期，并且与你当前的 Neo-MoFox 版本兼容。它是社区插件，不是内置插件。
+4. 插件第一次加载后会生成 `config/plugins/qqbot_adapter/config.toml`，接下来按第四步填写凭据即可。
+
+具体的市场浏览、下载、安装和更新步骤，以[插件市场使用](/docs/guides/plugins)为准；插件配置的通用规则见[插件配置怎么改](/docs/guides/plugin-config)。
+
+</MethodTab>
+
+</MethodTabs>
+
+::: danger AppSecret 不要外泄
+AppSecret 是机器人凭据。不要把它发到群聊、提交到公开仓库、写进公开截图或日志。启动器和 WebUI 都会把凭据以明文写进配置文件，请保护好自己的 Bot 目录。
+:::
 
 ## 四、配置 `qqbot_adapter`
 
-### 1. 让插件生成配置文件
+启动器安装时已经写好凭据，可以直接跳到[第五步](#五-启动并验证)；想核对或修改时，再用下面任意一种方式。
 
-把插件包放进 `plugins/` 后启动一次 Neo-MoFox。插件第一次加载时通常会生成：
+两种方式改的是同一份配置：直接编辑 `config/plugins/qqbot_adapter/config.toml`，或者在 WebUI 的「插件配置」里填表单。
 
-```text
-config/plugins/qqbot_adapter/config.toml
-```
+<MethodTabs dimension="config" :options="[{ value: 'file', label: '配置文件', icon: 'mdi:file-document-outline' }, { value: 'webui', label: 'WebUI', icon: 'mdi:monitor-dashboard' }]">
 
-停止 Neo-MoFox，使用文本编辑器打开这个文件。配置文件可能会随着插件版本增加字段；**不要删除自动生成的其他字段，也不要在已有区块后重复粘贴同名区块**，只修改对应值即可。
+<MethodTab value="file">
 
-### 2. 填写凭据和基础连接配置
+1. 停止 Neo-MoFox，用文本编辑器打开 `config/plugins/qqbot_adapter/config.toml`。
+2. 确认或修改以下字段：
 
-在自动生成的配置中确认或修改以下字段：
+   ```toml
+   [plugin]
+   enabled = true
 
-```toml
-[plugin]
-enabled = true
+   [bot]
+   app_id = "你的 AppID"
+   app_secret = "你的 AppSecret"
+   bot_name = "你的机器人名称"
 
-[bot]
-app_id = "你的 AppID"
-app_secret = "你的 AppSecret"
-bot_name = "你的机器人名称"
+   [connection]
+   env = "sandbox"     # 首次测试建议使用 sandbox；正式运行改为 production
+   intents = 33554432  # 默认接收普通群聊 @ 消息和 C2C 私聊消息
+   shard_count = 1     # 当前版本使用单分片
 
-[connection]
-env = "sandbox"     # 首次测试建议使用 sandbox；正式运行改为 production
-intents = 33554432  # 默认接收普通群聊 @ 消息和 C2C 私聊消息
-shard_count = 1     # 当前版本使用单分片
+   [features]
+   enable_group_message = true
+   enable_c2c_message = true
+   markdown_support = false
+   media_upload_mode = "chunked"
+   streaming = false
 
-[features]
-enable_group_message = true
-enable_c2c_message = true
-markdown_support = false
-media_upload_mode = "chunked"
-streaming = false
+   [http]
+   http2 = true
+   ```
 
-[http]
-http2 = true
-```
+   ![config.toml 中需要重点填写的 app_id、app_secret 与 bot_name 三行（已高亮）](/guide/qqbot-adapter/config-editor.png)
+
+3. 最少需要正确填写 `[bot]` 下的三项：
+   - `app_id` 填 QQ 开放平台取得的 AppID；
+   - `app_secret` 填与这个 AppID 属于同一个机器人应用的 AppSecret；
+   - `bot_name` 填一个便于在日志中识别的名称。
+4. 选择运行环境和消息权限：
+   - **沙箱测试**：保留 `env = "sandbox"`，适合先验证连接和收发消息；
+   - **正式环境**：改成 `env = "production"`，并按照 QQ 开放平台要求配置服务器 IP 白名单；
+   - **普通群聊和 C2C 私聊**：保留 `intents = 33554432` 即可；
+   - **额外事件**：如果要接收入群申请、群成员事件或互动事件，先在 QQ 开放平台开通对应权限，再按插件 README 的 intents 说明调整数值，不要随意填写未经授权的事件掩码。
+5. 保存文件，重启 Neo-MoFox。
 
 ::: warning 检查配置中的空格
 上面代码中的 `enable_c2c_message` 行前面不应有多余缩进。请以插件自动生成的配置格式为准，确保 TOML 能正常解析。
 :::
 
-最少需要正确填写 `[bot]` 下的三项：
-
-- `app_id` 填 QQ 开放平台取得的 AppID；
-- `app_secret` 填与这个 AppID 属于同一个机器人应用的 AppSecret；
-- `bot_name` 填一个便于在日志中识别的名称。
-
-### 3. 选择运行环境和消息权限
-
-- **沙箱测试**：保留 `env = "sandbox"`，适合先验证连接和收发消息；
-- **正式环境**：改成 `env = "production"`，并按照 QQ 开放平台要求配置服务器 IP 白名单；
-- **普通群聊和 C2C 私聊**：保留 `intents = 33554432` 即可；
-- **额外事件**：如果要接收入群申请、群成员事件或互动事件，先在 QQ 开放平台开通对应权限，再按插件 README 的 intents 说明调整数值，不要随意填写未经授权的事件掩码。
-
 `shard_count` 当前固定为 `1`，一般不需要修改。群聊默认需要 @ 机器人才能触发回复；私聊则直接向机器人发送消息。
+
+</MethodTab>
+
+<MethodTab value="webui">
+
+1. 打开 WebUI 的「**插件配置**」页面（WebUI 本身怎么装见 [WebUI 指南](/docs/guides/webui)），在左侧插件列表里选择 `qqbot_adapter`。
+
+   ![WebUI 的「插件配置」页：左侧插件列表中选中 qqbot_adapter，右侧显示按 config.toml 生成的配置表单](/guide/qqbot-adapter/webui-config.png)
+
+   ::: tip 列表里没有 `qqbot_adapter`？
+   说明插件没有加载成功。先回第三步确认 `.mfp` 已放进 Bot 根目录的 `plugins/`，然后重启 Neo-MoFox；仍不出现时检查日志里的插件加载错误和版本要求。
+   :::
+
+2. 右侧表单会按插件的 `config.toml` 自动生成字段。至少填写 `bot` 分组的：
+   - **AppID**：QQ 开放平台取得的 AppID；
+   - **AppSecret**：与 AppID 同属一个机器人应用的 AppSecret；
+   - **机器人名称**：便于在日志中识别的名称。
+
+   然后在 `connection` 分组里确认：
+   - **运行环境**：首次测试选 `sandbox`，正式使用改 `production`；
+   - **事件掩码 / intents**：保持 `33554432`。
+
+   `features` 和 `http` 分组保持默认即可。字段名称和分组以你安装的插件版本实际生成的表单为准。
+
+3. 点右上角「**保存**」，然后重启 Neo-MoFox 让配置生效。插件配置在启动时读取，保存后不重启不会生效。
+
+</MethodTab>
+
+</MethodTabs>
+
 
 ## 五、启动并验证
 
